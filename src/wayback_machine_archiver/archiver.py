@@ -14,6 +14,7 @@ from urllib3.util.retry import Retry
 
 from .cli import create_parser
 from .clients import SPN2Client
+from .rss import process_rss
 from .sitemaps import process_sitemaps
 from .workflow import run_archive_workflow
 
@@ -128,6 +129,16 @@ def _gather_urls(args: argparse.Namespace) -> set[str]:
         if args.archive_sitemap:
             remote_sitemaps = {s for s in args.sitemaps if not s.startswith("file://")}
             urls.update(remote_sitemaps)
+
+    if args.rss:
+        session = _create_session_with_retries()
+        logging.info(f"Processing {len(args.rss)} RSS feed(s)...")
+        rss_urls = process_rss(args.rss, session)
+        logging.info(f"Found {len(rss_urls)} URLs from RSS feeds.")
+        urls.update(rss_urls)
+        if args.archive_rss:
+            remote_rss = {s for s in args.rss if not s.startswith("file://")}
+            urls.update(remote_rss)
 
     if args.file:
         with open(args.file) as f:
