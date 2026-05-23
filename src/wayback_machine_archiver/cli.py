@@ -37,6 +37,13 @@ def create_parser() -> argparse.ArgumentParser:
         required=False,
     )
     parser.add_argument(
+        "--rss",
+        nargs="+",
+        default=[],
+        help=f"Specifies one or more URIs to RSS feeds listing pages to archive. Local paths must be prefixed with '{LOCAL_PREFIX}'.",
+        required=False,
+    )
+    parser.add_argument(
         "--log",
         help="Sets the logging level. Defaults to WARNING (case-insensitive).",
         dest="log_level",
@@ -60,6 +67,13 @@ def create_parser() -> argparse.ArgumentParser:
         "--archive-sitemap-also",
         help="Submits the URL of the sitemap itself to be archived.",
         dest="archive_sitemap",
+        default=False,
+        action="store_true",
+    )
+    parser.add_argument(
+        "--archive-rss-also",
+        help="Submits the URL of the RSS feed itself to be archived.",
+        dest="archive_rss",
         default=False,
         action="store_true",
     )
